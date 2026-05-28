@@ -1,0 +1,18 @@
+# Claude collaboration notes (private)
+CLAUDE.md
+
+# Godot 4+ specific ignores
+.godot/
+/android/
+export_presets.cfg
+*.translation
+mono_crash.*.json
+
+# OS generated
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+# Editor backups
+*.bak
+*.tmp
