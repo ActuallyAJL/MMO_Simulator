@@ -1,4 +1,5 @@
 using Godot;
+using MMOSimulator;
 
 /// <summary>
 /// Reusable stats block for any character (player or enemy).
@@ -39,6 +40,25 @@ public partial class CharacterStats : Resource
     /// <summary>XP this character awards when killed.</summary>
     [Export] public int ExperienceReward { get; set; } = 30;
 
+    // ── Archetype identity ─────────────────────────────────────────────────────
+    // Set before calling Initialize(). Archetype stat bonuses are baked in during
+    // initialization and do not stack if Initialize() is called more than once.
+
+    /// <summary>Which of the six archetype families this character belongs to.</summary>
+    public ArchetypeFamily? Archetype { get; set; } = null;
+
+    /// <summary>The armor weight variant (Light / Medium / Heavy).</summary>
+    public ArmorWeight? Weight { get; set; } = null;
+
+    /// <summary>
+    /// Convenience: returns the full ArchetypeDefinition for this character's
+    /// family + weight combination, or null if no archetype has been set.
+    /// </summary>
+    public ArchetypeDefinition ArchetypeDefinition =>
+        Archetype.HasValue && Weight.HasValue
+            ? ArchetypeRegistry.Get(Archetype.Value, Weight.Value)
+            : null;
+
     // ── Runtime state (not exported — changes constantly) ─────────────────────
 
     private float _currentHealth;
@@ -56,13 +76,18 @@ public partial class CharacterStats : Resource
 
     /// <summary>
     /// Must be called after construction to fill current values to their maxima.
+    /// If an Archetype and Weight are set, their stat bonuses are applied once here
+    /// before the pools are filled. Do not call Initialize() more than once.
     /// </summary>
     public void Initialize()
     {
-        _currentHealth    = MaxHealth;
-        _currentMana      = MaxMana;
+        // Apply archetype stat offsets before filling pools.
+        ArchetypeDefinition?.ApplyTo(this);
+
+        _currentHealth     = MaxHealth;
+        _currentMana       = MaxMana;
         _currentExperience = 0;
-        _isDead           = false;
+        _isDead            = false;
     }
 
     // ── Health ─────────────────────────────────────────────────────────────────
